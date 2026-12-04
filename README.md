@@ -1754,6 +1754,15 @@ the points still open there are tracked as issues on this repository. Its
 `episodes serve --mcp` exposes the [reference tool set](#reference-tool-set)
 over MCP, and each release includes a Claude Desktop extension (`.mcpb`).
 
+[`episodes-bench`](https://github.com/nodelogicau/episodes-bench) measures
+any implementation as a system with an agent on scripted scenarios: whether a
+request to log an act is recorded as one and a passing remark is not, whether
+`occurred` is kept as the person said it, what an act links `via`, what is
+redacted, and whether recall treats an absent episode as evidence. It depends
+only on this specification and MCP; its results are not normative. Its first
+report, on episodes-cli 0.5.0 with Claude Haiku 5.5 as the agent, is in its
+[`reports/`](https://github.com/nodelogicau/episodes-bench/tree/main/reports).
+
 - **Derived renderings of referenced media.** A voice memo in storage is
   referenced, but its transcript is the harness's own work and has no other
   home. [Links](#links) answer part of this: the transcript can be its own
