@@ -1297,6 +1297,15 @@ rewritten, or it gains or extends a `redacted` block and loses the fields that
 block lists. Neither changes an index entry. Any other change to an existing
 file is non-conformant, in an open month and a sealed one alike.
 
+(Informative: most such changes cannot be detected from the workspace. A
+validator can detect a revised indexed field in a sealed month, by comparing
+the file with its segment, which never changes. In an open month, rebuilding
+the root brings the index into line with an edited file. A revised
+unindexed field, such as `content.text`, `label` or `links`, shows in any
+month only in the store's history, for example in a diff reviewed in git.
+That is one reason the format is designed for review. A change no validator
+detects is still non-conformant.)
+
 **A late merge is detected by count.** Each sealed segment records `count`, the
 number of files in its month's directory. A rebuild or validation compares a
 directory listing against the count and parses nothing unless they differ. A
@@ -1605,8 +1614,8 @@ implementation MAY expose its operations under other names, or expose no
 tools at all and still conform. One that exposes a name listed here SHALL
 keep that tool's semantics and accept its parameters as stated, so that
 skills and prompts transfer. The set is drawn from the verbs of
-[episodes-cli](https://github.com/nodelogicau/episodes-cli) v0.2.0. No
-implementation exposes it yet. (Informative: in the family, a set like this
+[episodes-cli](https://github.com/nodelogicau/episodes-cli) v0.3.0, the first
+release that exposes it. (Informative: in the family, a set like this
 is what an MCP server exposes, as DKF's
 [MCP Server Tools](https://github.com/nodelogicau/particulars#mcp-server-tools)
 and intentions'
@@ -1619,11 +1628,16 @@ flags, and a parameter marked `?` is optional. A repeatable value is a list:
 Text is passed as a value. `hash_file` and `content_file` are paths the
 implementation reads, because the bytes they cover, such as a complete
 `message/rfc822` message, must be exact, and a value carried through a
-caller's output is not a reliable carrier of exact bytes. An implementation
-that cannot read the caller's files does not offer them. Identifiers are the
-episode ids defined above. A tool's result is the same as the
-implementation's non-interactive output for the operation, and every refusal
-the operation makes, the tool makes.
+caller's output is not a reliable carrier of exact bytes. A relative path is
+resolved against the workspace root, which `workspace_status` reports, and
+not against wherever the implementation was launched, which a caller cannot
+see; an absolute path is used as given. An implementation that cannot read
+the caller's files does not offer them. Identifiers are the episode ids
+defined above. A tool's result is the same as the implementation's
+non-interactive output for the operation, and every refusal the operation
+makes, the tool makes. A check that finds problems has not refused anything:
+`validate`'s report is its result whatever it finds, and says whether the
+workspace is valid.
 
 Three groups of parameters recur in the tables:
 
@@ -1651,9 +1665,29 @@ Every tool that writes also accepts `model?`, the model behind the harness.
 | Tool | Parameters | Does |
 |---|---|---|
 | `episode_show` | `id`, `children?` | One episode, located by the path its id derives. |
-| `episode_list` | `since?`, `until?`, `tz?`, `standpoint?`, `kind?`, `container?`, `include_withdrawn?`, `by?`, `limit?` | Episodes filtered by when they occurred, whose they are, their kind and their container. |
+| `episode_list` | `since?`, `until?`, `tz?`, `standpoint?`, `kind?`, `container?`, `include_withdrawn?`, `by?`, `after?`, `limit?` | Episodes filtered by when they occurred, whose they are, their kind and their container. |
 | `episode_query` | `text`, `since?`, `until?`, `tz?`, `standpoint?`, `kind?`, `container?`, `participant?`, `limit?` | Episodes found by [recall by query](#recall-by-query). |
 | `episode_thread` | `container` | A container's children in order, a withdrawn one keeping its place. |
+
+On `episode_list` and `episode_query`, a `since` or `until` given as a date
+alone covers that calendar day in `tz`, an IANA time zone name; a person
+asking about yesterday means their own day. `tz` has no effect on a bound
+given as a date-time, which carries its own offset. Without `tz`, a date
+alone is reckoned in a zone the implementation chooses, and in UTC when it
+has none.
+
+`after` on `episode_list` resumes a listing from a position. It is a
+canonical id, and only the episodes whose id sorts after it are listed,
+ordered by id, together with any other filter given. A non-canonical `after`
+is refused, as is a `by` other than recording order beside it. An episode in
+`legacy/` has no minting instant and is never listed with `after`. `limit`
+applies after ordering, so a reader pages by passing the last id it
+received. Ids are minted in recording order, so a reader that keeps only the
+last id it saw processes every new episode once, including one recorded late
+with an earlier `occurred`, which a cursor on `occurred` would miss.
+(Informative: id order is recording order for one clock. In a workspace with
+several writers, an id minted on one machine can sort before one already seen
+from another, so a reader resuming there re-reads an overlap.)
 
 **Workspace.**
 
@@ -1667,13 +1701,17 @@ implementation that exposes the names SHALL keep them:
 
 - **The author, the harness and the clock are bound.** No listed tool
   accepts `source.author`, `source.harness`, or a value standing for the
-  current time. The author and the harness come from the implementation's
-  configuration when it starts. `source.timestamp`, the instant an id is
-  minted, and any time defaulted to now come from the implementation's own
-  clock. A call that passes an author is refused, or the bound author is
-  written and the result says so. A self-attested act's `standpoint` is its
-  `source.author`, so an author chosen per call would let a caller attest an
-  act on anyone's behalf.
+  current time, and a call that passes one is refused before anything is
+  written. The author comes from the implementation's configuration when it
+  starts. So does the harness; when the configuration names none, the
+  implementation MAY take it from the client's own identification when the
+  session opens. Either way the harness is fixed for the session.
+  `source.timestamp`, the instant an id is minted, and any time defaulted to
+  now come from the implementation's own clock. A self-attested act's
+  `standpoint` is its `source.author`, so an author chosen per call would let
+  a caller attest an act on anyone's behalf. (Informative: in MCP, the
+  client's identification is the `clientInfo` it sends in `initialize`. It is
+  a claim by the client, and `harness` grants nothing.)
 - **`act_attest` requires `via`.** `via`, `occurred` and `basis` are
   required, and the tool has no parameter that records an act as logged from
   a dedicated control. `via` names an episode that is in the workspace when
