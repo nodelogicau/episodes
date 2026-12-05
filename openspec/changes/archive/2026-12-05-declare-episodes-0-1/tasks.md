@@ -28,7 +28,7 @@
 
 ## 5. Release (after archiving and pushing)
 
-- [ ] 5.1 Tag `v0.1` on the commit that archives this change, and push the tag.
-- [ ] 5.2 Publish a GitHub release "Episodes Format v0.1". Its notes say what the format is, that the condition (a second reader implementing from the text alone) was met with twenty-five points all settled, that the specification is the README at this tag, the CC0 licence, and the link to episodes.fyi.
-- [ ] 5.3 Close #52, naming the commit. Comment on #14, #15 and #43 that they are deferred past `episodes/0.1`.
-- [ ] 5.4 Tell episodes-cli (on #44, or a new issue) that #52 is settled as it already behaves.
+- [x] 5.1 Tag `v0.1` on the commit that archives this change, and push the tag.
+- [x] 5.2 Publish a GitHub release "Episodes Format v0.1". Its notes say what the format is, that the condition (a second reader implementing from the text alone) was met with twenty-five points all settled, that the specification is the README at this tag, the CC0 licence, and the link to episodes.fyi.
+- [x] 5.3 Close #52, naming the commit. Comment on #14, #15 and #43 that they are deferred past `episodes/0.1`.
+- [x] 5.4 Tell episodes-cli (on #44, or a new issue) that #52 is settled as it already behaves.
