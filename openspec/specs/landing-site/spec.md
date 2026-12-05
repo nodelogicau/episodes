@@ -3,9 +3,7 @@
 ## Purpose
 
 Defines what episodes.fyi is built from and what it asserts. The site is a visual introduction for practitioners, not the specification: the README is the specification, and the page's prose states nothing it does not. Its constraints are those of particulars.fyi and intentions.fyi, so the three sibling sites are maintained the same way: one hand-written file, no build, no script, no request to another origin, and a proof figure regenerable from real output on a committed example workspace.
-
 ## Requirements
-
 ### Requirement: The site is one static file with no build and no external request
 The site SHALL consist of a single hand-written `docs/index.html`, served by GitHub Pages from `docs/` on `main`. The file SHALL contain no `<script>` element and SHALL reference no resource on any other origin: no external stylesheet, font, image, or `@import`. All diagrams SHALL be inline SVG.
 
@@ -39,7 +37,7 @@ At a viewport 360 CSS pixels wide the page SHALL NOT scroll horizontally. A diag
 - **THEN** the body has no horizontal scroll and every diagram is reachable by scrolling its own container
 
 ### Requirement: The hero states the headline and the two calls to action
-The hero SHALL carry the eyebrow "Episodes · an open format for episodic memory", the headline "You don't reconcile the past.", a lead paragraph that says the format is an early draft, a primary call to action linking to the start section, and a secondary call to action linking to the specification README on GitHub. A muted line beneath the hero diagram SHALL credit the sources the headline and diagram draw on; no heading on the page SHALL name a philosopher.
+The hero SHALL carry the eyebrow "Episodes · an open format for episodic memory", the headline "You don't reconcile the past.", a lead paragraph that says the format is declared as `episodes/0.1` and has a reference implementation, a primary call to action linking to the start section, and a secondary call to action linking to the specification README on GitHub. A muted line beneath the hero diagram SHALL credit the sources the headline and diagram draw on; no heading on the page SHALL name a philosopher.
 
 #### Scenario: A reader arrives
 - **WHEN** the page loads at the top on a desktop viewport
@@ -48,6 +46,10 @@ The hero SHALL carry the eyebrow "Episodes · an open format for episodic memory
 #### Scenario: A reader follows the second call to action
 - **WHEN** "Read the spec" is activated
 - **THEN** the browser lands on the README of `github.com/nodelogicau/episodes`
+
+#### Scenario: The lead is read after declaration
+- **WHEN** the hero lead is read
+- **THEN** it says the format is declared as `episodes/0.1`, and does not call it an early draft
 
 ### Requirement: The page carries its sections in order
 After the hero, the page SHALL present, in this order: "One conversation, two fates"; "Whose memory is it?"; "It records. It never interprets.", including the family diagram; a proof section titled "Read by a second reader"; "Start in your terminal"; and a footer.

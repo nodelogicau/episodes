@@ -140,7 +140,7 @@ The normative text of *Reference Tool Set* SHALL NOT name MCP or any other trans
 - **THEN** the informative note tells the server to notify the subscribed client, and tells the client to drop the text
 
 ### Requirement: The recall tools reckon a date in tz
-`episode_list` and `episode_query` SHALL take `tz?`, an IANA time zone name. A `since` or `until` given as a date alone SHALL cover that calendar day in `tz`. `tz` SHALL have no effect on a `since` or `until` given as a date-time. Without `tz`, a date alone SHALL be reckoned in a zone the implementation chooses, and in UTC when it has none.
+`episode_list` and `episode_query` SHALL take `tz?`, an IANA time zone name. A `since` or `until` given as a date alone SHALL cover that calendar day in `tz`. `tz` SHALL have no effect on a `since` or `until` given as a date-time. Without `tz`, a date alone SHALL be reckoned in a zone the implementation chooses, and in UTC when it has none. The specification SHALL state, in an informative note, that an implementation MAY choose `defaults.zone` when the call gives no `tz` and its own configuration names no zone, and that this interprets the query, not any file.
 
 #### Scenario: A day in Melbourne
 - **WHEN** `episode_list` is called with `since: "2026-11-14"`, `until: "2026-11-14"` and `tz: "Australia/Melbourne"`
@@ -149,6 +149,14 @@ The normative text of *Reference Tool Set* SHALL NOT name MCP or any other trans
 #### Scenario: A date-time bound
 - **WHEN** `episode_query` is called with `since: "2026-11-14T09:00:00+11:00"` and `tz: "UTC"`
 - **THEN** the bound is 09:00 at +11:00, and `tz` changes nothing
+
+#### Scenario: No tz, and a default zone
+- **WHEN** `episode_list` is called with `since: "2026-11-14"` and no `tz`, the implementation's configuration names no zone, and `defaults.zone` is `Australia/Melbourne`
+- **THEN** the implementation MAY reckon the day in Melbourne, and no episode file is read any differently
+
+#### Scenario: The reader's own zone comes first
+- **WHEN** `episode_query` is called with a date-alone `since` and no `tz`, the implementation is configured with `Europe/London`, and `defaults.zone` is `Australia/Melbourne`
+- **THEN** the day is reckoned in `Europe/London`
 
 ### Requirement: episode_list resumes after an id
 `episode_list` SHALL take `after?`, a canonical episode id. With `after`, it SHALL list only the episodes whose id sorts after `after`, ordered by id, and SHALL combine `after` with every other filter it is given. A non-canonical `after` SHALL be refused. A `by` other than recording order SHALL be refused with `after`. An episode in `legacy/` SHALL NOT be listed with `after`. `limit` SHALL apply after ordering. The specification SHALL state, in an informative note, that id order is recording order for one clock, and that a reader resuming in a workspace with several writers re-reads an overlap.

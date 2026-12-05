@@ -83,7 +83,7 @@ The zone written with a `recorded` time SHALL be the zone in which the recording
 
 A writer that has none of these SHALL write the offset alone. A writer SHALL NOT take the zone of a `recorded` time from anything else, including where the person lives or what the person has said about where they are.
 
-`defaults.zone` SHALL be an optional key of `episodes.yaml` holding one IANA time zone name. It SHALL be read by writers only. A writer SHALL NOT apply it to a time whose basis is `stated` or `inferred`, and SHALL NOT apply it to a date alone.
+`defaults.zone` SHALL be an optional key of `episodes.yaml` holding one IANA time zone name. No reader SHALL apply it, or any other default, to a value in a file: every file SHALL be interpretable on its own. A writer SHALL NOT apply it to a time whose basis is `stated` or `inferred`, and SHALL NOT apply it to a date alone.
 
 #### Scenario: A zone in the value
 - **WHEN** a writer is given `2026-11-07T14:24:00+11:00[Australia/Melbourne]` to record with `basis: recorded`, and `defaults.zone` is `Australia/Sydney`
@@ -109,6 +109,10 @@ A writer that has none of these SHALL write the offset alone. A writer SHALL NOT
 - **WHEN** the person has said in conversation that they live in Melbourne, and the writer has no zone from the value, the device or `defaults.zone`
 - **THEN** it writes the offset alone
 
+#### Scenario: A reader and a stored offset
+- **WHEN** a reader reads `start: "2026-11-07T14:24:00+11:00"`, written with no zone, in a workspace whose `defaults.zone` is `Australia/Melbourne`
+- **THEN** it treats the value as having an offset and no zone, and does not take `Australia/Melbourne` as its zone
+
 ### Requirement: A writer does not write a zone that contradicts the offset
 A writer SHALL NOT write a zone suffix whose offset, under the zone's rules at that instant, differs from the numeric offset it writes. It SHALL write the offset alone, unless the zone carries a critical flag, in which case it refuses the value. This SHALL hold whichever source the zone came from. A writer that does not have the rules of a zone cannot make the check, and SHALL leave that zone out.
 
@@ -133,3 +137,4 @@ A value written with `Z` gives no local offset and contradicts no zone. A writer
 #### Scenario: A zone the writer has no rules for
 - **WHEN** a writer is given a value whose zone suffix names a zone that is not in the writer's time zone data, with no critical flag
 - **THEN** it writes the value with the offset alone
+
