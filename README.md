@@ -10,8 +10,10 @@ than by shared schema.
 **[episodes.fyi](https://episodes.fyi)** — a visual introduction for
 practitioners.
 
-> **Draft.** Nothing in this document is declared. Field names and the file
-> layout will change before `episodes/0.1`.
+> **`episodes/0.1`.** This document declares version 0.1 of the format. The
+> declaration is the text at tag
+> [`v0.1`](https://github.com/nodelogicau/episodes/tree/v0.1); see
+> [Conformance](#conformance) for what a later edit may change.
 
 ---
 
@@ -136,6 +138,15 @@ conforms by implementing the normative sections alone, with no DKF or
 intentions code, data or workspace. Where the normative text names a sibling
 format, it either is marked informative or says only what an episode does not
 hold.
+
+This document declares `episodes/0.1`, the value of `format` in
+[`episodes.yaml`](#episodesyaml). The declaration is the text at tag `v0.1` of
+this repository, and a later edit to the default branch does not change what
+`episodes/0.1` means. An edit that would make a workspace conformant to
+`episodes/0.1` invalid, or would make an `episodes/0.1` reader misread one,
+names a new format version. An edit that clarifies, adds an informative note,
+or settles an open question without changing any such workspace's validity or
+meaning may be made under `episodes/0.1`.
 
 ---
 
@@ -1329,7 +1340,7 @@ month every correct writer is minting into.
 format: episodes/0.1
 workspace:
   id: 01a1b4b0-5f3a-7b08-a1d9-4e6c2b8f7a90   # bare UUIDv7
-defaults:                                     # optional; writers only
+defaults:                                     # optional; not applied by readers
   source:
     author: https://github.com/benfortuna
     harness: claude
@@ -1340,10 +1351,11 @@ defaults:                                     # optional; writers only
 whose `format` it does not implement, naming the version, rather than read
 what it can. Unknown keys are ignored.
 
-`defaults.zone` is optional and holds one IANA time zone name. Like every
-default it is read by writers only: it is the last source a writer consults
-for the zone of a `recorded` time, and is written only where it agrees with
-the offset (see [`occurred`](#occurred)).
+`defaults.zone` is optional and holds one IANA time zone name. No reader
+applies it, or any other default, to a value in a file: every file is
+interpretable on its own. It is the last source a writer consults for the
+zone of a `recorded` time, and is written only where it agrees with the
+offset (see [`occurred`](#occurred)).
 
 ### `index.yaml`
 
@@ -1674,7 +1686,10 @@ alone covers that calendar day in `tz`, an IANA time zone name; a person
 asking about yesterday means their own day. `tz` has no effect on a bound
 given as a date-time, which carries its own offset. Without `tz`, a date
 alone is reckoned in a zone the implementation chooses, and in UTC when it
-has none.
+has none. (Informative: when the call gives no `tz` and the implementation's
+own configuration names no zone, it MAY choose
+[`defaults.zone`](#episodesyaml). That interprets the query, not any file, so
+it does not apply a default to a file.)
 
 `after` on `episode_list` resumes a listing from a position. It is a
 canonical id, and only the episodes whose id sorts after it are listed,
@@ -1781,16 +1796,19 @@ validated. The other formats cite episodes, through fields they already have.
 
 ## Status
 
-Early draft. Nothing is declared. The object model above is the first
-proposal; the open questions below are listed rather than closed.
+`episodes/0.1` is declared. Its condition for declaration, a second reader
+implementing the format from this text alone, was met:
+[`episodes-cli`](https://github.com/nodelogicau/episodes-cli) was written from
+the draft, and raised twenty-five points where the text was ambiguous or
+silent, recording what it decided in its
+[`SPEC-FEEDBACK.md`](https://github.com/nodelogicau/episodes-cli/blob/main/SPEC-FEEDBACK.md).
+All twenty-five are settled in this text, each raised and closed as an issue
+on this repository, and episodes-cli follows the text on each.
 
-[`episodes-cli` v0.3.0](https://github.com/nodelogicau/episodes-cli/releases/tag/v0.3.0)
-is a reference implementation of this draft. Where the draft left a behaviour
-undecided, it decided and recorded the decision in
-[`SPEC-FEEDBACK.md`](https://github.com/nodelogicau/episodes-cli/blob/main/SPEC-FEEDBACK.md);
-the points still open there are tracked as issues on this repository. Its
-`episodes serve --mcp` exposes the [reference tool set](#reference-tool-set)
-over MCP, and each release includes a Claude Desktop extension (`.mcpb`).
+Since [v0.3.0](https://github.com/nodelogicau/episodes-cli/releases/tag/v0.3.0),
+episodes-cli's `episodes serve --mcp` exposes the
+[reference tool set](#reference-tool-set) over MCP, and each release includes
+a Claude Desktop extension (`.mcpb`).
 
 [`episodes-bench`](https://github.com/nodelogicau/episodes-bench) measures
 any implementation as a system with an agent on scripted scenarios: whether a
@@ -1800,6 +1818,8 @@ redacted, and whether recall treats an absent episode as evidence. It depends
 only on this specification and MCP; its results are not normative. Its first
 report, on episodes-cli 0.5.0 with Claude Haiku 5.5 as the agent, is in its
 [`reports/`](https://github.com/nodelogicau/episodes-bench/tree/main/reports).
+
+Deferred from this version, as open questions:
 
 - **Derived renderings of referenced media.** A voice memo in storage is
   referenced, but its transcript is the harness's own work and has no other
@@ -1823,7 +1843,7 @@ report, on episodes-cli 0.5.0 with Claude Haiku 5.5 as the agent, is in its
   entries, which DKF has also deferred. Masking would also let `participants`
   be indexed, so that [recall by participant](#recall-by-query) need not open
   every file.
-- **Size of a conversation episode.** This draft makes a conversation a
+- **Size of a conversation episode.** This version makes a conversation a
   container and each turn an episode. Whether turns should instead be grouped
   into segments by topic, or a whole session be one inline episode, is open,
   and shapes how precisely a claim can cite a conversation.
