@@ -18,5 +18,5 @@
 - [x] 4.1 Check that the only new normative sentence is the one in 1.1, and that it adds no validator check, so the edit can be made under `episodes/0.1`.
 - [x] 4.2 Check that any mention of technes, DKF or skills is informative, so `standalone-conformance` holds.
 - [x] 4.3 Proofread, and run `openspec validate settle-harness-acts --strict`.
-- [ ] 4.4 After archiving, close #53 with a comment naming the commit and answering its four questions.
-- [ ] 4.5 After archiving, raise an issue on episodes-cli for its skill to say that a harness never attests its own act, and raise the matching updates to technes (*episodes* and *Status*) and *Forgetting* (the draft note under procedural memory).
+- [x] 4.4 After archiving, close #53 with a comment naming the commit and answering its four questions.
+- [x] 4.5 After archiving, raise an issue on episodes-cli for its skill to say that a harness never attests its own act, and raise the matching updates to technes (*episodes* and *Status*) and *Forgetting* (the draft note under procedural memory). (nodelogicau/episodes-cli#55, nodelogicau/technes#7, nodelogicau/forgetting#3)
