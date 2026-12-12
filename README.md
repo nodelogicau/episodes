@@ -71,7 +71,8 @@ constantly argues only for a clean reference, and DKF already has one:
 `source.document.ref` may name something its reader cannot fetch, such as a
 conversation, and an episode id is exactly that.
 
-Procedural memory remains outside the family's formats; see *Forgetting* §8.
+Procedural memory remains outside the family's formats; see
+[*Forgetting* on procedural memory](https://forgetting.fyi/#procedural).
 
 ---
 
