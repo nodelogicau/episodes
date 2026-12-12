@@ -905,6 +905,17 @@ recorded this way: what Jane says she did is in the episode in which she says
 it, and is taken from there the way the [`standpoint`](#standpoint) section
 describes for notes.
 
+**Only a person attests an act.** A writer MUST NOT record a self-attested
+act whose `standpoint` is a harness or any other software agent, even when
+`source.author` is the same agent, and even `via` the agent's own turn or
+through [`act_attest`](#reference-tool-set). A person acts where nothing is
+recording, so their word can be the only record there is. What an agent does
+leaves a record, such as a call in its transcript, and where none was kept its
+word is only what a model recalls. How a harness records what it did is under
+[When an episode is recorded](#when-an-episode-is-recorded). A reference does
+not say whether it names a person, so no validator can check this and none
+rejects an episode for it: it is a rule for writers.
+
 **It is recorded only on explicit attestation.** A writer MUST record a
 self-attested act only when its standpoint explicitly attests it, by asking
 for it to be recorded or through an action whose purpose is recording it, and
@@ -1237,6 +1248,61 @@ are expected, and all are implementation choices within the rules above:
 - **A self-attested act is recorded when the person says so.** An act that left
   no record is written on its standpoint's explicit request, never from what a
   harness infers (see [Self-attested acts](#self-attested-acts)).
+
+**A harness's own acts need no shape of their own.** When a harness uses a tool
+or a skill, the use is recorded with the modes above, and the harness is the
+`standpoint`. It is never a [self-attested act](#self-attested-acts).
+
+- **A use whose record lives elsewhere** is a reference episode. A CI run, a
+  pull request or a log has an address, and `content.ref` holds it.
+- **A tool call in a conversation** is one inline episode, holding the call and
+  its result together: what was asked and what came back are one use, and
+  neither says much without the other. Like a turn, it is a child of the
+  conversation, with an `ordinal` of its own. It is not part of the text of
+  the turn that made it, nor a child of that turn. It comes from the harness's
+  transcript, as turns do, and not from what a model recalls.
+- **What the harness says about a use** is a turn or a note of its own. That
+  episode records that the harness said it. Whether it is true, as with "this
+  search stops at a hundred results without saying so", is a judgement
+  outside this format.
+
+```yaml
+# a tool call, between two turns of a conversation
+id: epi_01a1b4b2-5f45-7a14-9c3e-2d8f6b0a5e71
+type: episode
+kind: tool-call
+occurred:
+  start: "2026-11-07T14:24:46+11:00[Australia/Melbourne]"
+  end: "2026-11-07T14:24:48+11:00[Australia/Melbourne]"
+  basis: recorded
+standpoint: https://claude.ai
+label: search_issues
+container: epi_01a1b4b1-8a20-7d43-b6e1-0c9f5a7d3e12
+ordinal: 8
+content:
+  mode: inline
+  media_type: text/markdown
+  derivation: rendered       # from the transcript's structured record
+  text: |
+    search_issues(query: "agent loop", state: "all")
+
+    100 results. [The issues are left out: they live in the tracker.]
+source:
+  author: https://github.com/benfortuna
+  harness: claude
+timestamp: 2026-11-07T03:24:49Z
+```
+
+A harness need not record its tool calls, and one that records only turns
+conforms. One that does record them looks at what a result holds first. A
+result can carry a password or someone's private data. It can also return
+content that has another home, such as an email or a file; that content is left
+out, the text says so, and it gets a reference episode of its own if something
+needs to cite it.
+
+The episode does not link to the skill that was used. The citation runs the
+other way, as it does for a claim: whatever was learned from the use cites the
+episode.
 
 Recording is the first of three steps, and the only one that belongs to this
 format:
@@ -1880,10 +1946,6 @@ Deferred from this version, as open questions:
   `occurred.end` and can never gain one. Its end can be read from its last
   turn. Should a container instead be allowed an appended, unindexed
   observation of its end, as `source_status` is appended for a source?
-- **A harness's own acts without a record.** A self-attested act is a
-  person's. Most of what a harness does leaves a record, a message or a tool
-  call, but not all of it. Whether a harness may attest its own acts, and
-  how a `standpoint` URI and `source.harness` would then be matched, is open.
 
 ---
 
